@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tupã Pay - Pagamentos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-bg: #031338;
+            --sidebar-hover: #0b2259;
+            --sidebar-active: #0052ff;
+            --main-bg: #f4f6fa;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent-blue: #0052ff;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --radius: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--main-bg);
+            color: var(--text-primary);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 13px;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 240px;
+            background-color: var(--sidebar-bg);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            padding: 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #0052ff, #10b981);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-text span {
+            font-size: 11px;
+            color: #94a3b8;
+            display: block;
+        }
+
+        .action-btn-container {
+            padding: 16px;
+        }
+
+        .btn-new-charge {
+            width: 100%;
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 82, 255, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn-new-charge:hover {
+            background-color: #0043d0;
+        }
+
+        .nav-list {
+            list-style: none;
+            padding: 0 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            margin-bottom: 2px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-link.active {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+            font-weight: 600;
+            border-left: 3px solid var(--accent-blue);
+        }
+
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .status-badge-dot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #10b981;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Main Area */
+        .main-wrapper {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .company-selector {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            background-color: var(--accent-blue);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .content-body {
+            padding: 20px 24px;
+            overflow-y: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Filter Controls */
+        .top-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--card-bg);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            width: 260px;
+            outline: none;
+        }
+
+        select.filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+            outline: none;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-info h3 {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .stat-info .value {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 4px 0;
+        }
+
+        /* Table */
+        .table-card {
+            background-color: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8fafc;
+            padding: 10px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 12px;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .badge-success { background-color: #d1fae5; color: #065f46; }
+        .badge-pending { background-color: #fef3c7; color: #92400e; }
+        .badge-error { background-color: #fee2e2; color: #991b1b; }
+
+        .method-tag {
+            padding: 2px 6px;
+            border-radius: 4px;
+            background-color: #e2e8f0;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* Kafka Banner */
+        .architecture-banner {
+            background: linear-gradient(90deg, #1e293b, #0f172a);
+            color: white;
+            padding: 12px 18px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menu Lateral -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="logo-icon">T</div>
+            <div class="brand-text">
+                <h1>TUPÃ PAY</h1>
+                <span>Cobranças e Pagamentos</span>
+            </div>
+        </div>
+
+        <div class="action-btn-container">
+            <button class="btn-new-charge">+ Nova Cobrança</button>
+        </div>
+
+        <ul class="nav-list">
+            <li class="nav-item"><a href="#" class="nav-link">Dashboard</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Clientes</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Cobranças</a></li>
+            <li class="nav-item"><a href="#" class="nav-link active">Pagamentos</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Repasses (Split)</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Conciliação</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Relatórios</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Notificações</a></li>
+            <li class="nav-item"><a href="#" class="nav-link">Configurações</a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="status-badge-dot"><span class="status-dot"></span> Sistemas operacionais</div>
+            <span>Última atualização: 19/08/2026</span>
+        </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="main-wrapper">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="header-title">Pagamentos</h1>
+                <div class="company-selector">MEI Exemplo LTDA</div>
+            </div>
+            <div class="header-right">
+                <button class="btn-secondary">01/08/2026 até 19/08/2026</button>
+                <div class="user-profile">
+                    <div class="avatar">AM</div>
+                    <div><strong>Ana Martins</strong></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="content-body">
+            <!-- Pipeline Kafka Banner -->
+            <div class="architecture-banner">
+                <div>Fila de Eventos Ativa: <code>pagamentos-processados</code> (Kafka)</div>
+                <div>Eventos hoje: <strong>8.542</strong> | Taxa de sucesso: <strong>99.98%</strong></div>
+            </div>
+
+            <!-- Cards Informativos -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Cobrado</h3>
+                        <div class="value">R$ 125.430,00</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Recebido (BS2)</h3>
+                        <div class="value">R$ 98.765,40</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>A Receber</h3>
+                        <div class="value">R$ 21.845,80</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Divergências</h3>
+                        <div class="value">R$ 45,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="top-controls">
+                <div class="filter-group">
+                    <div class="search-box">
+                        <input type="text" placeholder="Buscar por cliente ou ID...">
+                    </div>
+                    <select class="filter-select">
+                        <option>Todos os Status</option>
+                        <option>Aprovado</option>
+                        <option>Pendente</option>
+                    </select>
+                </div>
+                <button class="btn-secondary">Filtrar</button>
+            </div>
+
+            <!-- Tabela de Transações -->
+            <div class="table-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Transação</th>
+                            <th>Cliente / MEI</th>
+                            <th>Data/Hora</th>
+                            <th>Método</th>
+                            <th>Valor</th>
+                            <th>Status (Webhook)</th>
+                            <th>Conciliação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>#C-10234</strong></td>
+                            <td>João da Silva MEI</td>
+                            <td>19/08/2026 11:22</td>
+                            <td><span class="method-tag">PIX</span></td>
+                            <td><strong>R$ 450,00</strong></td>
+                            <td><span class="badge badge-success">✓ Aprovado</span></td>
+                            <td><span class="badge badge-success">Conciliado</span></td>
+                            <td><button class="btn-secondary">Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>#C-10233</strong></td>
+                            <td>Maria Oliveira MEI</td>
+                            <td>19/08/2026 11:18</td>
+                            <td><span class="method-tag">PIX</span></td>
+                            <td><strong>R$ 320,00</strong></td>
+                            <td><span class="badge badge-success">✓ Aprovado</span></td>
+                            <td><span class="badge badge-success">Conciliado</span></td>
+                            <td><button class="btn-secondary">Detalhes</button></td>
+                        </tr>
+                        <tr>
+                            <td><strong>#C-10232</strong></td>
+                            <td>Lucas Serviços MEI</td>
+                            <td>19/08/2026 11:10</td>
+                            <td><span class="method-tag">PIX</span></td>
+                            <td><strong>R$ 890,00</strong></td>
+                            <td><span class="badge badge-success">✓ Aprovado</span></td>
+                            <td><span class="badge badge-success">Conciliado</span></td>
+                            <td><button class="btn-secondary">Detalhes</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+</body>
+</html>
